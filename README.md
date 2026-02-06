@@ -1,8 +1,6 @@
 # VouchPlay Web
 
-Next.js 16 App Router website rebuilt from the exported HTML files:
-- `landing-page.html`
-- `login-singup-page.html`
+VouchPlay is a Next.js 16 App Router app for MLBB Malaysia tournaments, player discovery, and organizer tooling.
 
 ## Stack
 
@@ -11,45 +9,87 @@ Next.js 16 App Router website rebuilt from the exported HTML files:
 - Tailwind CSS 4
 - Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
 
-## Routes
+## Core Routes
 
 - `/` marketing landing page
-- `/auth` login/register page (email + OAuth)
-- `/dashboard` protected page (session required)
-- `/auth/callback` OAuth + email verify callback
+- `/auth` login/register with email + OAuth
+- `/auth/callback` OAuth + email-verification callback
+- `/dashboard` protected route (session required)
 
-## Setup
+## Local Setup
 
-1. Install dependencies:
+1. Install dependencies.
 
 ```bash
 npm install
 ```
 
-2. Configure environment:
+2. Create local env file.
 
 ```bash
 cp .env.example .env.local
 ```
 
-3. Fill `.env.local` values:
+3. Fill all required values in `.env.local`:
 - `NEXT_PUBLIC_SITE_URL`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-4. Run development server:
+4. Start development server.
 
 ```bash
 npm run dev
 ```
 
-## Supabase Auth
+## Environment Validation (Fail-Fast)
 
-- Email/password sign-in and sign-up via Server Actions (`app/auth/actions.ts`)
-- OAuth (Google, Discord) via Supabase hosted flow
-- Session refresh and route guard in `proxy.ts`
+Runtime env is strictly validated in `lib/supabase/env.ts`:
 
-## Notes
+- URLs must be valid absolute `http/https` origins.
+- Supabase URL must end with `.supabase.co`.
+- Placeholder/missing anon keys are rejected.
 
-- The design system and layout were ported into reusable components under `components/marketing` and `components/auth`.
-- All Tailwind CDN usage from the exported HTML is replaced with production Tailwind build tooling.
+The app intentionally fails early when env is invalid to prevent partial startup with broken auth.
+
+## Auth Runbook
+
+1. Verify env is correct (see `.env.example`).
+2. Confirm Supabase Auth providers are enabled (Email, Google, Discord).
+3. Validate callback URL in provider settings:
+- `${NEXT_PUBLIC_SITE_URL}/auth/callback`
+4. Run test suite before release:
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+## Observability Notes
+
+Structured auth logs are emitted for:
+
+- email auth failures and lockouts
+- OAuth start failures
+- callback rate-limit/missing-code/exchange failures
+
+Log utilities live in `lib/observability/auth-logger.ts` and redact client identifiers.
+
+## CI Checks
+
+GitHub Actions workflow: `.github/workflows/ci.yml`
+
+Checks on `push` + `pull_request` to `main`:
+
+- lint
+- test
+- typecheck
+- build
+
+## Deploy Checklist
+
+1. Env vars set in deployment target.
+2. Supabase auth provider callback URLs match production URL.
+3. `npm run lint`, `npm run test`, `npm run build` pass.
+4. Review auth logs after first production deployment for callback/auth anomalies.

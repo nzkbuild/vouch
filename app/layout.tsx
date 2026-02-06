@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 
+import { getAppRuntimeEnv } from "@/lib/supabase/env";
+
 import "./globals.css";
+
+getAppRuntimeEnv();
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://vouchplay.app"),

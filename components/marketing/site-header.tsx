@@ -6,10 +6,13 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ showMarketingLinks = true }: SiteHeaderProps) {
   return (
-    <nav className="glass-nav fixed z-[100] w-full">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
+    <header className="glass-nav fixed z-[100] w-full">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      <nav aria-label="Primary" className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
         <div className="flex items-center space-x-10">
-          <Link href="/" className="group flex items-center space-x-2">
+          <Link href="/" aria-label="VouchPlay home" className="group flex items-center space-x-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-xl font-black italic transition-transform group-hover:rotate-6">
               V
             </div>
@@ -19,17 +22,17 @@ export function SiteHeader({ showMarketingLinks = true }: SiteHeaderProps) {
           </Link>
 
           {showMarketingLinks ? (
-            <div className="hidden items-center space-x-8 text-[13px] font-bold tracking-widest text-gray-400 uppercase lg:flex">
-              <a href="#tournaments" className="transition-colors hover:text-white">
+            <div className="hidden items-center space-x-8 text-[13px] font-bold tracking-widest text-gray-300 uppercase lg:flex">
+              <a href="#tournaments" className="transition-colors hover:text-white focus-visible:outline-none">
                 Find Matches
               </a>
-              <a href="#roles" className="transition-colors hover:text-white">
+              <a href="#roles" className="transition-colors hover:text-white focus-visible:outline-none">
                 Organizers
               </a>
-              <a href="#scouts" className="transition-colors hover:text-white">
+              <a href="#scouts" className="transition-colors hover:text-white focus-visible:outline-none">
                 Scouting
               </a>
-              <a href="#support" className="transition-colors hover:text-white">
+              <a href="#support" className="transition-colors hover:text-white focus-visible:outline-none">
                 Support
               </a>
             </div>
@@ -41,17 +44,20 @@ export function SiteHeader({ showMarketingLinks = true }: SiteHeaderProps) {
         </div>
 
         <div className="flex items-center space-x-6">
-          <Link href="/auth?mode=login" className="text-sm font-bold text-gray-400 hover:text-white">
+          <Link
+            href="/auth?mode=login"
+            className="text-sm font-bold text-gray-300 transition-colors hover:text-white focus-visible:outline-none"
+          >
             Log In
           </Link>
           <Link
             href="/auth?mode=register"
-            className="btn-primary rounded-full px-6 py-2.5 text-sm font-bold transition-all hover:scale-105"
+            className="btn-primary rounded-full px-6 py-2.5 text-sm font-bold transition-all hover:scale-105 focus-visible:outline-none"
           >
             Register Now
           </Link>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }

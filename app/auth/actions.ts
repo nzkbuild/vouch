@@ -4,9 +4,15 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { createServerSupabaseClient } from "../../lib/supabase/server";
+import { getSiteUrl } from "../../lib/supabase/env";
+import {
+  logAuthError,
+  logAuthInfo,
+  logAuthWarning,
+  getSafeClientId,
+} from "../../lib/observability/auth-logger";
 import {
   normalizeAuthError,
-  toSafeOrigin,
   validateEmailAuthInput,
   validateOAuthInput,
 } from "./auth-helpers";
@@ -17,7 +23,6 @@ import {
   recordFailure,
 } from "../../lib/security/auth-abuse-controls";
 
-const FALLBACK_SITE_URL = "http://localhost:3000";
 const POST_AUTH_REDIRECT_PATH = "/dashboard";
 const EMAIL_AUTH_REQUEST_POLICY = {
   blockDurationMs: 60_000,
@@ -35,24 +40,6 @@ const AUTH_FAILURE_POLICY = {
   windowMs: 15 * 60_000,
 } as const;
 const UNKNOWN_CLIENT = "unknown";
-
-async function getSiteUrl() {
-  const configuredOrigin = toSafeOrigin(process.env.NEXT_PUBLIC_SITE_URL);
-  if (configuredOrigin) return configuredOrigin;
-
-  const headerStore = await headers();
-  const forwardedHost = headerStore.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const host = forwardedHost || headerStore.get("host")?.trim();
-  const forwardedProto = headerStore.get("x-forwarded-proto")?.split(",")[0]?.trim();
-  const protocol = forwardedProto === "https" || forwardedProto === "http" ? forwardedProto : "http";
-
-  if (host) {
-    const derivedOrigin = toSafeOrigin(`${protocol}://${host}`);
-    if (derivedOrigin) return derivedOrigin;
-  }
-
-  return FALLBACK_SITE_URL;
-}
 
 async function getClientAddress() {
   const headerStore = await headers();
@@ -83,6 +70,8 @@ export async function authWithEmailAction(formData: FormData) {
     (formData.get("mode") as "login" | "register" | null) ?? "login";
   const rawEmail = String(formData.get("email") ?? "").trim().toLowerCase();
   const clientAddress = await getClientAddress();
+  const safeClientId = getSafeClientId(clientAddress);
+  const safeAccountId = getSafeClientId(rawEmail || UNKNOWN_CLIENT);
   const requestKey = `email-request:${clientAddress}`;
   const failureKey = `email-failure:${clientAddress}:${rawEmail || UNKNOWN_CLIENT}`;
 
@@ -91,6 +80,10 @@ export async function authWithEmailAction(formData: FormData) {
     EMAIL_AUTH_REQUEST_POLICY,
   );
   if (!requestAllowance.allowed) {
+    logAuthWarning("auth.email.rate_limited", {
+      clientId: safeClientId,
+      retryAfterSeconds: requestAllowance.retryAfterSeconds,
+    });
     return authRedirect(fallbackMode, {
       error: toRetryMessage(
         "Too many authentication attempts.",
@@ -101,6 +94,11 @@ export async function authWithEmailAction(formData: FormData) {
 
   const failureBlockStatus = getFailureBlockStatus(failureKey);
   if (!failureBlockStatus.allowed) {
+    logAuthWarning("auth.email.blocked_after_failures", {
+      clientId: safeClientId,
+      accountId: safeAccountId,
+      retryAfterSeconds: failureBlockStatus.retryAfterSeconds,
+    });
     return authRedirect(fallbackMode, {
       error: toRetryMessage(
         "Too many failed attempts.",
@@ -118,6 +116,11 @@ export async function authWithEmailAction(formData: FormData) {
 
   if (!result.success) {
     recordFailure(failureKey, AUTH_FAILURE_POLICY);
+    logAuthWarning("auth.email.invalid_input", {
+      clientId: safeClientId,
+      accountId: safeAccountId,
+      mode: fallbackMode,
+    });
     return authRedirect(fallbackMode, { error: "Please check your input and try again." });
   }
 
@@ -125,7 +128,7 @@ export async function authWithEmailAction(formData: FormData) {
   const supabase = await createServerSupabaseClient();
 
   if (mode === "register") {
-    const siteUrl = await getSiteUrl();
+    const siteUrl = getSiteUrl();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -139,17 +142,30 @@ export async function authWithEmailAction(formData: FormData) {
 
     if (error) {
       recordFailure(failureKey, AUTH_FAILURE_POLICY);
+      logAuthWarning("auth.register.failed", {
+        clientId: safeClientId,
+        accountId: safeAccountId,
+        reason: normalizeAuthError("register", error.message),
+      });
       return authRedirect("register", { error: normalizeAuthError("register", error.message) });
     }
 
     if (!data.session) {
       clearFailureState(failureKey);
+      logAuthInfo("auth.register.pending_email_verification", {
+        clientId: safeClientId,
+        accountId: safeAccountId,
+      });
       return authRedirect("register", {
         success: "Account created. Check your email to verify your account.",
       });
     }
 
     clearFailureState(failureKey);
+    logAuthInfo("auth.register.success", {
+      clientId: safeClientId,
+      accountId: safeAccountId,
+    });
     redirect("/dashboard");
   }
 
@@ -161,6 +177,11 @@ export async function authWithEmailAction(formData: FormData) {
   if (error) {
     const failureStatus = recordFailure(failureKey, AUTH_FAILURE_POLICY);
     if (!failureStatus.allowed) {
+      logAuthWarning("auth.login.blocked_after_failures", {
+        clientId: safeClientId,
+        accountId: safeAccountId,
+        retryAfterSeconds: failureStatus.retryAfterSeconds,
+      });
       return authRedirect(
         "login",
         {
@@ -171,20 +192,34 @@ export async function authWithEmailAction(formData: FormData) {
         },
       );
     }
+    logAuthWarning("auth.login.failed", {
+      clientId: safeClientId,
+      accountId: safeAccountId,
+      reason: normalizeAuthError("login", error.message),
+    });
     return authRedirect("login", { error: normalizeAuthError("login", error.message) });
   }
 
   clearFailureState(failureKey);
+  logAuthInfo("auth.login.success", {
+    clientId: safeClientId,
+    accountId: safeAccountId,
+  });
   redirect(POST_AUTH_REDIRECT_PATH);
 }
 
 export async function signInWithOAuthAction(formData: FormData) {
   const clientAddress = await getClientAddress();
+  const safeClientId = getSafeClientId(clientAddress);
   const requestAllowance = checkAndConsumeRateLimit(
     `oauth-request:${clientAddress}`,
     OAUTH_REQUEST_POLICY,
   );
   if (!requestAllowance.allowed) {
+    logAuthWarning("auth.oauth.rate_limited", {
+      clientId: safeClientId,
+      retryAfterSeconds: requestAllowance.retryAfterSeconds,
+    });
     return authRedirect("login", {
       error: toRetryMessage(
         "Too many OAuth attempts.",
@@ -198,11 +233,15 @@ export async function signInWithOAuthAction(formData: FormData) {
   });
 
   if (!result.success) {
+    logAuthWarning("auth.oauth.invalid_provider", {
+      clientId: safeClientId,
+      provider: String(formData.get("provider") ?? "unknown"),
+    });
     return authRedirect("login", { error: "Unsupported OAuth provider." });
   }
 
   const supabase = await createServerSupabaseClient();
-  const siteUrl = await getSiteUrl();
+  const siteUrl = getSiteUrl();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: result.data.provider,
@@ -212,15 +251,28 @@ export async function signInWithOAuthAction(formData: FormData) {
   });
 
   if (error) {
+    logAuthWarning("auth.oauth.start_failed", {
+      clientId: safeClientId,
+      provider: result.data.provider,
+      reason: normalizeAuthError("login", error.message),
+    });
     return authRedirect("login", { error: normalizeAuthError("login", error.message) });
   }
 
   if (!data.url) {
+    logAuthError("auth.oauth.missing_redirect_url", "Missing OAuth redirect URL", {
+      clientId: safeClientId,
+      provider: result.data.provider,
+    });
     return authRedirect("login", {
       error: "Unable to start OAuth flow. Try again.",
     });
   }
 
+  logAuthInfo("auth.oauth.redirected", {
+    clientId: safeClientId,
+    provider: result.data.provider,
+  });
   redirect(data.url);
 }
 

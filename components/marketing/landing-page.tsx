@@ -3,13 +3,13 @@ import Link from "next/link";
 
 export function LandingPage() {
   return (
-    <main>
+    <main id="main-content">
       <section className="hero-mesh relative px-6 pt-44 pb-32">
         <div className="mx-auto max-w-7xl">
           <div className="grid items-center gap-16 lg:grid-cols-2">
             <div>
               <div className="mb-8 inline-flex items-center space-x-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-bold tracking-widest text-indigo-400 uppercase">
-                <span className="relative flex h-2 w-2">
+                <span aria-hidden className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-500" />
                 </span>
@@ -32,10 +32,10 @@ export function LandingPage() {
               <div className="flex flex-wrap gap-5">
                 <a
                   href="#tournaments"
-                  className="btn-primary flex items-center space-x-3 rounded-2xl px-10 py-4 text-base font-extrabold transition-all hover:brightness-110"
+                  className="btn-primary flex items-center space-x-3 rounded-2xl px-10 py-4 text-base font-extrabold transition-all hover:brightness-110 focus-visible:outline-none"
                 >
                   <span>Browse Tournaments</span>
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg aria-hidden className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       d="M14 5l7 7m0 0l-7 7m7-7H3"
                       strokeLinecap="round"
@@ -46,7 +46,7 @@ export function LandingPage() {
                 </a>
                 <Link
                   href="/auth?mode=register"
-                  className="rounded-2xl border border-white/10 px-10 py-4 text-base font-bold transition-all hover:bg-white/5"
+                  className="rounded-2xl border border-white/10 px-10 py-4 text-base font-bold transition-all hover:bg-white/5 focus-visible:outline-none"
                 >
                   Host a Major
                 </Link>
@@ -106,7 +106,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section id="tournaments" className="relative border-white/5 bg-[#080a0f] py-32 border-y">
+      <section id="tournaments" className="defer-section relative border-white/5 bg-[#080a0f] py-32 border-y">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-16 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div>
@@ -114,13 +114,22 @@ export function LandingPage() {
               <p className="font-medium text-gray-400">Real-time matchmaking for teams of all levels.</p>
             </div>
             <div className="flex rounded-2xl border border-white/5 bg-white/[0.03] p-1.5">
-              <button className="tab-active rounded-xl px-6 py-2.5 text-xs font-black tracking-tighter uppercase transition-all">
+              <button
+                type="button"
+                className="tab-active rounded-xl px-6 py-2.5 text-xs font-black tracking-tighter uppercase transition-all"
+              >
                 Major Events
               </button>
-              <button className="rounded-xl px-6 py-2.5 text-xs font-black tracking-tighter text-gray-500 uppercase transition-all hover:text-white">
+              <button
+                type="button"
+                className="rounded-xl px-6 py-2.5 text-xs font-black tracking-tighter text-gray-500 uppercase transition-all hover:text-white"
+              >
                 Weekly Scrims
               </button>
-              <button className="rounded-xl px-6 py-2.5 text-xs font-black tracking-tighter text-gray-500 uppercase transition-all hover:text-white">
+              <button
+                type="button"
+                className="rounded-xl px-6 py-2.5 text-xs font-black tracking-tighter text-gray-500 uppercase transition-all hover:text-white"
+              >
                 Community
               </button>
             </div>
@@ -133,6 +142,8 @@ export function LandingPage() {
                   src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=800"
                   alt="Selangor Cup"
                   fill
+                  loading="lazy"
+                  quality={70}
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0 grayscale"
                 />
@@ -149,7 +160,7 @@ export function LandingPage() {
 
               <div className="relative z-10 -mt-10 p-8">
                 <div className="mb-2 flex items-center space-x-2 text-[10px] font-black tracking-[0.2em] text-indigo-400 uppercase">
-                  <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                  <svg aria-hidden className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
                   </svg>
                   <span>Selangor State Division</span>
@@ -177,7 +188,7 @@ export function LandingPage() {
 
                 <Link
                   href="/auth?mode=register"
-                  className="block w-full rounded-xl border border-indigo-500/30 py-4 text-center text-xs font-black tracking-widest text-indigo-400 uppercase transition-all hover:bg-indigo-500 hover:text-white"
+                  className="block w-full rounded-xl border border-indigo-500/30 py-4 text-center text-xs font-black tracking-widest text-indigo-400 uppercase transition-all hover:bg-indigo-500 hover:text-white focus-visible:outline-none"
                 >
                   Join Tournament
                 </Link>
@@ -190,6 +201,8 @@ export function LandingPage() {
                   src="https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=800"
                   alt="Johor League"
                   fill
+                  loading="lazy"
+                  quality={70}
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0 grayscale"
                 />
@@ -226,15 +239,18 @@ export function LandingPage() {
                   <div className="h-full w-[75%] bg-pink-500" />
                 </div>
 
-                <button className="w-full rounded-xl border border-pink-500/30 py-4 text-xs font-black tracking-widest text-pink-400 uppercase transition-all hover:bg-pink-500 hover:text-white">
+                <Link
+                  href="/auth?mode=register"
+                  className="block w-full rounded-xl border border-pink-500/30 py-4 text-center text-xs font-black tracking-widest text-pink-400 uppercase transition-all hover:bg-pink-500 hover:text-white focus-visible:outline-none"
+                >
                   View Details
-                </button>
+                </Link>
               </div>
             </div>
 
             <div className="card-border-glow flex flex-col items-center justify-center rounded-[2.5rem] border border-indigo-500/20 border-dashed bg-indigo-600/5 p-10 text-center">
               <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-500/10">
-                <svg className="h-8 w-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden className="h-8 w-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                     strokeLinecap="round"
@@ -248,15 +264,18 @@ export function LandingPage() {
                 Do not wait for a tournament. Find a team to scrim against right now in the Malaysian
                 lobby.
               </p>
-              <button className="rounded-full bg-white px-8 py-3 text-xs font-black tracking-widest text-black uppercase transition-all hover:scale-105">
+              <Link
+                href="/auth?mode=register"
+                className="rounded-full bg-white px-8 py-3 text-xs font-black tracking-widest text-black uppercase transition-all hover:scale-105 focus-visible:outline-none"
+              >
                 Start Scrim
-              </button>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="roles" className="px-6 py-32">
+      <section id="roles" className="defer-section px-6 py-32">
         <div className="mx-auto max-w-7xl">
           <div className="mb-20 text-center">
             <h2 className="mb-6 text-5xl font-black tracking-tighter uppercase italic">Your Path To Glory</h2>
@@ -351,7 +370,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section id="support" className="px-6 py-32">
+      <section id="support" className="defer-section px-6 py-32">
         <div className="group relative mx-auto max-w-7xl">
           <div className="absolute -inset-1 rounded-[4rem] bg-gradient-to-r from-indigo-500 to-pink-500 opacity-25 blur transition duration-1000 group-hover:opacity-50" />
           <div className="relative overflow-hidden rounded-[3.5rem] bg-[#0b0e14] p-12 lg:p-24">
@@ -369,7 +388,7 @@ export function LandingPage() {
               <div className="flex flex-col gap-6 sm:flex-row">
                 <Link
                   href="/auth?mode=register"
-                  className="btn-primary rounded-2xl px-12 py-5 text-center text-sm font-black tracking-widest uppercase transition-all hover:scale-105"
+                  className="btn-primary rounded-2xl px-12 py-5 text-center text-sm font-black tracking-widest uppercase transition-all hover:scale-105 focus-visible:outline-none"
                 >
                   Claim Your Tag
                 </Link>
