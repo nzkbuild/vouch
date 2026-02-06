@@ -160,7 +160,7 @@ export function OperationsConsole({
         >
           <p className="font-bold">{lastResult.ok ? "Success" : "Action blocked"}</p>
           <p className="text-xs opacity-90">
-            {lastResult.action} · {new Date(lastResult.at).toLocaleTimeString("en-MY")}
+            {lastResult.action} | {new Date(lastResult.at).toLocaleTimeString("en-MY")}
           </p>
         </div>
       ) : null}
@@ -332,3 +332,4 @@ export function OperationsConsole({
     </section>
   );
 }
+

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { OperationsConsole } from "@/components/dashboard/operations-console";
+import { WorkflowActions } from "@/components/dashboard/workflow-actions";
 
 export type AppRole = "player" | "organizer" | "scout" | "admin";
 
@@ -218,6 +219,16 @@ export function RoleWorkspace({
         </div>
       </div>
 
+      <WorkflowActions
+        role={role}
+        teamOptions={teams.map((team) => ({ id: team.id, name: team.name }))}
+        tournamentOptions={tournaments.map((tournament) => ({
+          id: tournament.id,
+          title: tournament.title,
+          status: tournament.status,
+        }))}
+      />
+
       {isOrganizer ? (
         <div className="space-y-3">
           <p className="text-xs font-black tracking-widest text-indigo-300 uppercase">Organizer Module</p>
@@ -253,26 +264,26 @@ export function RoleWorkspace({
         </div>
       ) : null}
 
-      <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-        <p className="text-xs font-bold tracking-widest text-gray-400 uppercase">Need more actions?</p>
-        <p className="mt-2 text-sm text-gray-300">
-          Use the API operations console for tournament lifecycle actions while the full production workflow
-          UI is being expanded.
-        </p>
-        <p className="mt-2 text-xs text-gray-500">
-          See current status in <Link href="/#support" className="underline">support notes</Link> and{" "}
+      <details className="rounded-xl border border-white/10 bg-black/20 p-4">
+        <summary className="cursor-pointer text-xs font-bold tracking-widest text-gray-400 uppercase">
+          Advanced Console (Fallback)
+        </summary>
+        <p className="mt-3 text-xs text-gray-500">
+          For edge-case operations, use the raw console below. Guided workflow actions above are preferred.
+          See status in <Link href="/#support" className="underline">support notes</Link> and{" "}
           <span className="font-semibold">docs/plan.md</span>.
         </p>
-      </div>
-
-      <OperationsConsole
-        teamOptions={teams.map((team) => ({ id: team.id, name: team.name }))}
-        tournamentOptions={tournaments.map((tournament) => ({
-          id: tournament.id,
-          title: tournament.title,
-          status: tournament.status,
-        }))}
-      />
+        <div className="mt-4">
+          <OperationsConsole
+            teamOptions={teams.map((team) => ({ id: team.id, name: team.name }))}
+            tournamentOptions={tournaments.map((tournament) => ({
+              id: tournament.id,
+              title: tournament.title,
+              status: tournament.status,
+            }))}
+          />
+        </div>
+      </details>
     </section>
   );
 }
