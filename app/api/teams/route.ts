@@ -1,5 +1,4 @@
-import { NextResponse } from "next/server";
-
+import { apiError, apiSuccess } from "@/lib/api/contracts";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { parseJsonBody, teamCreateSchema, toSlug } from "@/lib/domain/operations";
 
@@ -10,7 +9,11 @@ export async function GET() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    return apiError({
+      code: "UNAUTHORIZED",
+      message: "Unauthorized",
+      status: 401,
+    });
   }
 
   const { data, error } = await supabase
@@ -20,10 +23,14 @@ export async function GET() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    return apiError({
+      code: "BAD_REQUEST",
+      message: error.message,
+      status: 400,
+    });
   }
 
-  return NextResponse.json({ success: true, data });
+  return apiSuccess(data);
 }
 
 export async function POST(request: Request) {
@@ -33,16 +40,22 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    return apiError({
+      code: "UNAUTHORIZED",
+      message: "Unauthorized",
+      status: 401,
+    });
   }
 
   const body = await parseJsonBody(request);
   const parsed = teamCreateSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { success: false, error: "Invalid request", details: parsed.error.flatten() },
-      { status: 400 },
-    );
+    return apiError({
+      code: "VALIDATION_FAILED",
+      message: "Invalid request",
+      details: parsed.error.flatten(),
+      status: 400,
+    });
   }
 
   const input = parsed.data;
@@ -61,9 +74,12 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    return apiError({
+      code: "BAD_REQUEST",
+      message: error.message,
+      status: 400,
+    });
   }
 
-  return NextResponse.json({ success: true, data }, { status: 201 });
+  return apiSuccess(data, 201);
 }
-

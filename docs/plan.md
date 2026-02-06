@@ -171,3 +171,58 @@ All gates must be true before public commercial launch:
     - function existence confirmed for `consume_auth_abuse_window`, `get_auth_abuse_block_status`, `clear_auth_abuse_window`,
     - smoke tests confirmed shared limiter block/unblock behavior and funnel event insert path.
   - Immediate next execution step: deepen organizer/player workflows from MVP to production UX (role-aware dashboard views, route-level integration tests, and workflow guardrails).
+  - Sprint A kickoff: role-aware dashboard workspace implementation is now in progress (organizer/player/scout views with actionable modules).
+  - Completed Sprint A Task 1:
+    - replaced placeholder dashboard shell with role-aware workspace modules in `components/dashboard/role-workspace.tsx`,
+    - wired role and dashboard data loading in `app/(protected)/dashboard/page.tsx` (teams, tournaments, registrations, scout lists),
+    - retained operations console as transitional power-user module while full workflow screens are being expanded.
+  - Verification evidence after dashboard role-workspace implementation:
+    - `npm run lint` passed,
+    - `npm run typecheck` passed,
+    - `npm run test` passed.
+  - Immediate next execution step: implement organizer/player workflow guardrails (state transitions, registration windows/caps) and add route-level integration tests for publish/register paths.
+  - Sprint A task 2 is now in progress: publish/register guardrails and workflow validation coverage.
+  - Completed workflow guardrails for publish/register:
+    - added reusable guard utilities in `lib/domain/workflow-guards.ts`,
+    - enforced publish-state and registration-window validation in `app/api/tournaments/[id]/publish/route.ts`,
+    - enforced tournament status, registration windows, team manager authorization, and registration-cap checks in `app/api/tournaments/[id]/register/route.ts`.
+  - Added guardrail validation tests in `tests/domain-workflow-guards.test.ts`.
+  - Verification evidence after guardrail implementation:
+    - `npm run lint` passed,
+    - `npm run typecheck` passed,
+    - `npm run test` passed (34/34).
+  - Added route-level API tests for publish/register:
+    - `tests/tournament-publish-route.test.ts`
+    - `tests/tournament-register-route.test.ts`
+    - route handlers were made injectable for testability via:
+      - `createTournamentPublishHandler` in `app/api/tournaments/[id]/publish/route.ts`
+      - `createTournamentRegisterHandler` in `app/api/tournaments/[id]/register/route.ts`
+  - Verification evidence after route-level coverage:
+    - `npm run lint` passed,
+    - `npm run typecheck` passed,
+    - `npm run test` passed (40/40).
+  - Standardized API workflow error contracts:
+    - added typed contract helpers in `lib/api/contracts.ts`,
+    - applied across current organizer/player domain APIs (`teams`, `tournaments`, `publish`, `register`, analytics event ingest),
+    - documented status + error-code matrix in `docs/api/workflow-error-contract.md`.
+  - Verification evidence after error-contract standardization:
+    - `npm run lint` passed,
+    - `npm run typecheck` passed,
+    - `npm run test` passed (40/40).
+  - Extended integration coverage with publish-to-register happy-path progression:
+    - added `tests/tournament-workflow-progression.test.ts` with shared stateful mock across publish and register handlers.
+  - Mirrored workflow guardrails into dashboard UX messaging:
+    - improved `components/dashboard/operations-console.tsx` error guidance using standardized `error.code` contract hints.
+  - Reduced operator input risk in dashboard workflow actions:
+    - updated operations console to use workspace-driven dropdown selections for tournaments and teams (while keeping action flexibility),
+    - wired role workspace data into console selector options in `components/dashboard/role-workspace.tsx`.
+  - Added explicit dashboard workflow feedback states:
+    - toast-style success/error banner after each action,
+    - local action-history timeline for operator auditability in `components/dashboard/operations-console.tsx`.
+  - Updated verification evidence:
+    - `npm run lint` passed,
+    - `npm run typecheck` passed,
+    - `npm run test` passed (41/41).
+  - Immediate next execution step: begin monetization readiness implementation (tier policy model + usage-limit enforcement hooks), now that organizer/player workflow guardrails and contracts are stable.
+  - Execution in progress: dashboard workflow feedback states and operator action timeline.
+  - Execution in progress: API error-contract standardization across organizer/player domain routes.
