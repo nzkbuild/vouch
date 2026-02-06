@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-dist",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "incremental": false,
+    "declaration": false,
+    "sourceMap": false,
+    "types": ["node"]
+  },
+  "include": [
+    "tests/**/*.ts",
+    "app/auth/actions.ts",
+    "app/auth/callback/route.ts",
+    "lib/supabase/middleware.ts",
+    "lib/supabase/server.ts",
+    "lib/supabase/env.ts"
+  ],
+  "exclude": ["node_modules", ".next", ".test-dist"]
+}
