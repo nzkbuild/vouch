@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { createMatchCheckInHandler } from "../app/api/matches/[id]/check-in/route";
+import { createMatchResultHandler } from "../app/api/matches/[id]/result/route";
 import { createTournamentPublishHandler } from "../app/api/tournaments/[id]/publish/route";
 import { createTournamentRegisterHandler } from "../app/api/tournaments/[id]/register/route";
 
@@ -141,6 +143,138 @@ function makeRegisterRequest() {
   });
 }
 
+function createMatchWorkflowSupabaseMock() {
+  const userId = "00000000-0000-0000-0000-000000000001";
+  const teamAId = "11111111-1111-4111-8111-111111111111";
+  const teamBId = "22222222-2222-4222-8222-222222222222";
+  const match = {
+    id: "match-1",
+    tournament_id: "tournament-1",
+    status: "scheduled",
+    team_a_id: teamAId,
+    team_b_id: teamBId,
+    winner_team_id: null as string | null,
+    started_at: null as string | null,
+    ended_at: null as string | null,
+    reported_by_user_id: null as string | null,
+    score_json: null as Record<string, number> | null,
+  };
+
+  const client = {
+    auth: {
+      getUser: async () => ({
+        data: {
+          user: { id: userId },
+        },
+      }),
+    },
+    rpc: async (fn: string) => {
+      if (fn === "is_team_manager") {
+        return { data: true, error: null };
+      }
+      return { data: null, error: { message: `Unsupported rpc: ${fn}` } };
+    },
+    from: (table: string) => {
+      if (table === "matches") {
+        return {
+          select() {
+            return this;
+          },
+          eq() {
+            return this;
+          },
+          maybeSingle: async () => ({
+            data: { ...match },
+            error: null,
+          }),
+          update(
+            patch: Partial<typeof match> & { winner_team_id?: string; score_json?: Record<string, number> },
+          ) {
+            if (patch.status) match.status = patch.status;
+            if (typeof patch.started_at === "string") match.started_at = patch.started_at;
+            if (typeof patch.ended_at === "string") match.ended_at = patch.ended_at;
+            if (typeof patch.reported_by_user_id === "string") {
+              match.reported_by_user_id = patch.reported_by_user_id;
+            }
+            if (typeof patch.winner_team_id === "string") {
+              match.winner_team_id = patch.winner_team_id;
+            }
+            if (patch.score_json) {
+              match.score_json = patch.score_json;
+            }
+            return this;
+          },
+        };
+      }
+
+      if (table === "tournaments") {
+        return {
+          select() {
+            return this;
+          },
+          eq() {
+            return this;
+          },
+          or() {
+            return this;
+          },
+          maybeSingle: async () => ({
+            data: { id: "tournament-1" },
+            error: null,
+          }),
+        };
+      }
+
+      if (table === "user_roles") {
+        return {
+          select() {
+            return this;
+          },
+          eq() {
+            return this;
+          },
+          maybeSingle: async () => ({
+            data: { role: "organizer" },
+            error: null,
+          }),
+        };
+      }
+
+      throw new Error(`Unsupported table in match workflow mock: ${table}`);
+    },
+  };
+
+  return {
+    client,
+    match,
+    teamAId,
+  };
+}
+
+function makeCheckInRequest(teamId: string) {
+  return new Request("http://localhost/api/matches/match-1/check-in", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      teamId,
+    }),
+  });
+}
+
+function makeResultRequest(winnerTeamId: string) {
+  return new Request("http://localhost/api/matches/match-1/result", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      winnerTeamId,
+      score: {
+        teamA: 2,
+        teamB: 0,
+      },
+    }),
+  });
+}
+
 test("workflow progression: organizer publishes, then player registers successfully", async () => {
   const { client, tournament, registrations } = createWorkflowSupabaseMock();
 
@@ -179,4 +313,44 @@ test("workflow progression: organizer publishes, then player registers successfu
   assert.equal(registerPayload.data.tournament_id, "tournament-1");
   assert.equal(registerPayload.data.status, "pending");
   assert.equal(registrations.length, 1);
+});
+
+test("workflow progression: player checks in, organizer submits match result", async () => {
+  const { client, match, teamAId } = createMatchWorkflowSupabaseMock();
+
+  const checkIn = createMatchCheckInHandler({
+    createServerSupabaseClientImpl: async () => client as never,
+    now: () => new Date("2026-02-07T12:00:00.000Z"),
+  });
+  const checkInResponse = await checkIn(makeCheckInRequest(teamAId), {
+    params: Promise.resolve({ id: "match-1" }),
+  });
+  const checkInPayload = (await checkInResponse.json()) as {
+    success: true;
+    data: { status: string };
+  };
+
+  assert.equal(checkInResponse.status, 200);
+  assert.equal(checkInPayload.success, true);
+  assert.equal(checkInPayload.data.status, "in_progress");
+  assert.equal(match.status, "in_progress");
+
+  const submitResult = createMatchResultHandler({
+    createServerSupabaseClientImpl: async () => client as never,
+    now: () => new Date("2026-02-07T12:15:00.000Z"),
+  });
+  const resultResponse = await submitResult(makeResultRequest(teamAId), {
+    params: Promise.resolve({ id: "match-1" }),
+  });
+  const resultPayload = (await resultResponse.json()) as {
+    success: true;
+    data: { status: string; winner_team_id: string };
+  };
+
+  assert.equal(resultResponse.status, 200);
+  assert.equal(resultPayload.success, true);
+  assert.equal(resultPayload.data.status, "completed");
+  assert.equal(resultPayload.data.winner_team_id, teamAId);
+  assert.equal(match.status, "completed");
+  assert.equal(match.winner_team_id, teamAId);
 });

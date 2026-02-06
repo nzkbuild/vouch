@@ -30,6 +30,15 @@ export const tournamentRegistrationSchema = z.object({
   notes: z.string().trim().max(1000).optional(),
 });
 
+export const matchCheckInSchema = z.object({
+  teamId: z.string().uuid(),
+});
+
+export const matchResultSchema = z.object({
+  winnerTeamId: z.string().uuid(),
+  score: z.record(z.string().min(1).max(40), z.number().int().min(0).max(999)).optional(),
+});
+
 export function toSlug(input: string) {
   const normalized = input
     .toLowerCase()
@@ -80,4 +89,3 @@ export async function parseJsonBody(request: Request) {
     return null;
   }
 }
-

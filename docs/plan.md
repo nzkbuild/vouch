@@ -44,6 +44,7 @@ Status legend: `[ ]` Not started, `[-]` In progress, `[x]` Complete
 - [-] Organizer/player workflow UX: role-aware dashboard + guided actions shipped; advanced fallback console still present.
 - [-] Product flow depth: core workflow exists, but not yet full production-grade end-to-end experience.
 - [-] Analytics foundation: capture exists, dashboards/quality governance still pending.
+- [-] Match operations baseline: check-in/result endpoints and tests shipped, bracket progression still pending.
 
 ### Not started / major gaps
 
@@ -102,8 +103,8 @@ Status legend: `[ ]` Not started, `[-]` In progress, `[x]` Complete
 
 - [x] 1. Replace console-first organizer actions with production UI workflow modules.
 - [-] 2. Complete player registration journey UX (status + actionability + guardrail clarity).
-- [ ] 3. Add result/check-in workflow entry points with permission checks.
-- [ ] 4. Add E2E-style scenario coverage for organizer and player critical journeys.
+- [x] 3. Add result/check-in workflow entry points with permission checks.
+- [-] 4. Add E2E-style scenario coverage for organizer and player critical journeys.
 - [ ] 5. Implement bracket engine v1 (single elimination) and unit tests.
 - [ ] 6. Add monitoring starter pack (error tracking + alert routing + runbook draft).
 - [ ] 7. Finalize analytics quality checks and first operational dashboard queries.
@@ -122,9 +123,10 @@ Status legend: `[ ]` Not started, `[-]` In progress, `[x]` Complete
 Next implementation block:
 
 - Add E2E-style scenario coverage for primary organizer and player journeys.
-- Add result/check-in workflow entry points with role-aware permission checks.
+- Start bracket engine v1 implementation (single elimination) with deterministic progression tests.
+- Add minimal organizer-facing bracket management workflow entry point.
 - Keep route guardrails and response contracts as backend source of truth.
-- Current execution focus: close workflow verification gaps and move from UI readiness to end-to-end readiness.
+- Current execution focus: move from endpoint readiness to bracket progression readiness.
 
 ## 7) Working Agreement
 

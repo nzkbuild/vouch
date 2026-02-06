@@ -55,6 +55,21 @@ Failure:
   - `403 FORBIDDEN` for non-manager team registration attempts
   - `409 CONFLICT` for duplicate registration constraint violations
 
+- `POST /api/matches/:id/check-in`
+  - `401 UNAUTHORIZED`
+  - `400 VALIDATION_FAILED` for invalid body
+  - `404 NOT_FOUND` for missing match
+  - `409 CONFLICT` for invalid match status transitions
+  - `403 FORBIDDEN` for team-not-in-match or missing manager/organizer/admin access
+
+- `POST /api/matches/:id/result`
+  - `401 UNAUTHORIZED`
+  - `400 VALIDATION_FAILED` for invalid body
+  - `404 NOT_FOUND` for missing match
+  - `409 CONFLICT` for invalid match status transitions
+  - `400 BAD_REQUEST` for winner team mismatch or invalid update payload
+  - `403 FORBIDDEN` for missing organizer/admin access
+
 - `POST /api/teams`
   - `401 UNAUTHORIZED`
   - `400 VALIDATION_FAILED` for invalid body
@@ -64,4 +79,3 @@ Failure:
   - `401 UNAUTHORIZED`
   - `400 VALIDATION_FAILED` for invalid body
   - `400 BAD_REQUEST` for insert errors
-
