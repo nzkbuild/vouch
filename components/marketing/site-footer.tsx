@@ -74,9 +74,9 @@ export function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a href="#support" className="transition-colors hover:text-white focus-visible:outline-none">
+                <Link href="/legal/terms" className="transition-colors hover:text-white focus-visible:outline-none">
                   Legal
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -87,12 +87,12 @@ export function SiteFooter() {
             (c) 2026 VouchPlay Global. All rights reserved.
           </p>
           <div className="flex items-center space-x-6 text-[10px] font-bold tracking-widest text-gray-500 uppercase">
-            <a href="#support" className="transition-colors hover:text-white focus-visible:outline-none">
+            <Link href="/legal/privacy" className="transition-colors hover:text-white focus-visible:outline-none">
               Privacy Policy
-            </a>
-            <a href="#support" className="transition-colors hover:text-white focus-visible:outline-none">
+            </Link>
+            <Link href="/legal/terms" className="transition-colors hover:text-white focus-visible:outline-none">
               Terms of Service
-            </a>
+            </Link>
             <span className="text-indigo-500/50">Made in Malaysia</span>
           </div>
         </div>

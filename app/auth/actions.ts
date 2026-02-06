@@ -16,12 +16,13 @@ import {
   validateEmailAuthInput,
   validateOAuthInput,
 } from "./auth-helpers";
+import { recordFunnelEvent } from "../../lib/analytics/funnel";
 import {
   checkAndConsumeRateLimit,
   clearFailureState,
   getFailureBlockStatus,
   recordFailure,
-} from "../../lib/security/auth-abuse-controls";
+} from "../../lib/security/auth-abuse-controls-shared";
 
 const POST_AUTH_REDIRECT_PATH = "/dashboard";
 const EMAIL_AUTH_REQUEST_POLICY = {
@@ -75,7 +76,7 @@ export async function authWithEmailAction(formData: FormData) {
   const requestKey = `email-request:${clientAddress}`;
   const failureKey = `email-failure:${clientAddress}:${rawEmail || UNKNOWN_CLIENT}`;
 
-  const requestAllowance = checkAndConsumeRateLimit(
+  const requestAllowance = await checkAndConsumeRateLimit(
     requestKey,
     EMAIL_AUTH_REQUEST_POLICY,
   );
@@ -92,7 +93,7 @@ export async function authWithEmailAction(formData: FormData) {
     });
   }
 
-  const failureBlockStatus = getFailureBlockStatus(failureKey);
+  const failureBlockStatus = await getFailureBlockStatus(failureKey);
   if (!failureBlockStatus.allowed) {
     logAuthWarning("auth.email.blocked_after_failures", {
       clientId: safeClientId,
@@ -115,7 +116,7 @@ export async function authWithEmailAction(formData: FormData) {
   });
 
   if (!result.success) {
-    recordFailure(failureKey, AUTH_FAILURE_POLICY);
+    await recordFailure(failureKey, AUTH_FAILURE_POLICY);
     logAuthWarning("auth.email.invalid_input", {
       clientId: safeClientId,
       accountId: safeAccountId,
@@ -141,7 +142,7 @@ export async function authWithEmailAction(formData: FormData) {
     });
 
     if (error) {
-      recordFailure(failureKey, AUTH_FAILURE_POLICY);
+      await recordFailure(failureKey, AUTH_FAILURE_POLICY);
       logAuthWarning("auth.register.failed", {
         clientId: safeClientId,
         accountId: safeAccountId,
@@ -151,7 +152,17 @@ export async function authWithEmailAction(formData: FormData) {
     }
 
     if (!data.session) {
-      clearFailureState(failureKey);
+      await clearFailureState(failureKey);
+      await recordFunnelEvent({
+        eventName: "auth_success",
+        source: "auth_email",
+        path: "/auth",
+        userId: data.user?.id ?? null,
+        properties: {
+          mode: "register",
+          requiresEmailVerification: true,
+        },
+      });
       logAuthInfo("auth.register.pending_email_verification", {
         clientId: safeClientId,
         accountId: safeAccountId,
@@ -161,7 +172,18 @@ export async function authWithEmailAction(formData: FormData) {
       });
     }
 
-    clearFailureState(failureKey);
+    await clearFailureState(failureKey);
+    await recordFunnelEvent({
+      eventName: "auth_success",
+      source: "auth_email",
+      path: "/auth",
+      userId: data.user?.id ?? null,
+      supabase,
+      properties: {
+        mode: "register",
+        requiresEmailVerification: false,
+      },
+    });
     logAuthInfo("auth.register.success", {
       clientId: safeClientId,
       accountId: safeAccountId,
@@ -175,7 +197,7 @@ export async function authWithEmailAction(formData: FormData) {
   });
 
   if (error) {
-    const failureStatus = recordFailure(failureKey, AUTH_FAILURE_POLICY);
+    const failureStatus = await recordFailure(failureKey, AUTH_FAILURE_POLICY);
     if (!failureStatus.allowed) {
       logAuthWarning("auth.login.blocked_after_failures", {
         clientId: safeClientId,
@@ -200,7 +222,20 @@ export async function authWithEmailAction(formData: FormData) {
     return authRedirect("login", { error: normalizeAuthError("login", error.message) });
   }
 
-  clearFailureState(failureKey);
+  await clearFailureState(failureKey);
+  const {
+    data: { user: signedInUser },
+  } = await supabase.auth.getUser();
+  await recordFunnelEvent({
+    eventName: "auth_success",
+    source: "auth_email",
+    path: "/auth",
+    userId: signedInUser?.id ?? null,
+    supabase,
+    properties: {
+      mode: "login",
+    },
+  });
   logAuthInfo("auth.login.success", {
     clientId: safeClientId,
     accountId: safeAccountId,
@@ -211,7 +246,7 @@ export async function authWithEmailAction(formData: FormData) {
 export async function signInWithOAuthAction(formData: FormData) {
   const clientAddress = await getClientAddress();
   const safeClientId = getSafeClientId(clientAddress);
-  const requestAllowance = checkAndConsumeRateLimit(
+  const requestAllowance = await checkAndConsumeRateLimit(
     `oauth-request:${clientAddress}`,
     OAUTH_REQUEST_POLICY,
   );

@@ -34,6 +34,7 @@ cp .env.example .env.local
 - `NEXT_PUBLIC_SITE_URL`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only; required for shared abuse controls and analytics ingestion in production)
 
 4. Start development server.
 
@@ -50,6 +51,9 @@ Runtime env is strictly validated in `lib/supabase/env.ts`:
 - Placeholder/missing anon keys are rejected.
 
 The app intentionally fails early when env is invalid to prevent partial startup with broken auth.
+
+`SUPABASE_SERVICE_ROLE_KEY` is intentionally not validated as mandatory at startup to keep local development simple.
+When this key is missing, abuse controls fall back to in-memory behavior.
 
 ## Auth Runbook
 

@@ -51,7 +51,13 @@ test("callback redirects to safe next path on successful code exchange", async (
       ({
         auth: {
           exchangeCodeForSession: async () => ({ error: null }),
+          getUser: async () => ({
+            data: { user: { id: "00000000-0000-0000-0000-000000000001" } },
+          }),
         },
+        from: () => ({
+          insert: async () => ({ error: null }),
+        }),
       }) as never,
   });
 
@@ -72,7 +78,13 @@ test("callback blocks external next redirects", async () => {
       ({
         auth: {
           exchangeCodeForSession: async () => ({ error: null }),
+          getUser: async () => ({
+            data: { user: { id: "00000000-0000-0000-0000-000000000001" } },
+          }),
         },
+        from: () => ({
+          insert: async () => ({ error: null }),
+        }),
       }) as never,
   });
 

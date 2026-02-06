@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { TrackedLink } from "@/components/analytics/tracked-link";
+
 type SiteHeaderProps = {
   showMarketingLinks?: boolean;
 };
@@ -50,12 +52,14 @@ export function SiteHeader({ showMarketingLinks = true }: SiteHeaderProps) {
           >
             Log In
           </Link>
-          <Link
+          <TrackedLink
             href="/auth?mode=register"
+            eventName="landing_cta_click"
+            eventProperties={{ cta: "header_register_now", placement: "header" }}
             className="btn-primary rounded-full px-6 py-2.5 text-sm font-bold transition-all hover:scale-105 focus-visible:outline-none"
           >
             Register Now
-          </Link>
+          </TrackedLink>
         </div>
       </nav>
     </header>

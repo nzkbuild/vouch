@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { recordFunnelEvent } from "../../../lib/analytics/funnel";
 import { createServerSupabaseClient } from "../../../lib/supabase/server";
-import { checkAndConsumeRateLimit } from "../../../lib/security/auth-abuse-controls";
+import { checkAndConsumeRateLimit } from "../../../lib/security/auth-abuse-controls-shared";
 import {
   getSafeClientId,
   logAuthError,
@@ -53,7 +54,7 @@ export function createAuthCallbackHandler({
     const requestUrl = new URL(request.url);
     const rawClientAddress = getClientAddressFromRequest(request);
     const clientId = getSafeClientId(rawClientAddress);
-    const callbackLimit = checkAndConsumeRateLimit(
+    const callbackLimit = await checkAndConsumeRateLimit(
       `auth-callback-request:${rawClientAddress}`,
       CALLBACK_REQUEST_POLICY,
     );
@@ -97,6 +98,20 @@ export function createAuthCallbackHandler({
         });
         return toAuthErrorRedirect(requestUrl, "Unable to complete sign-in. Please try again.");
       }
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      await recordFunnelEvent({
+        eventName: "auth_success",
+        source: "auth_oauth_callback",
+        path: requestUrl.pathname,
+        userId: user?.id ?? null,
+        supabase,
+        properties: {
+          nextPath,
+        },
+      });
     } catch {
       logAuthError("auth.callback.unhandled_exception", "Unhandled callback exception", {
         clientId,

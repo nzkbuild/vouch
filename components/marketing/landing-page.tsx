@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+
+import { TrackedLink } from "@/components/analytics/tracked-link";
 
 export function LandingPage() {
   return (
@@ -44,12 +45,14 @@ export function LandingPage() {
                     />
                   </svg>
                 </a>
-                <Link
+                <TrackedLink
                   href="/auth?mode=register"
+                  eventName="landing_cta_click"
+                  eventProperties={{ cta: "hero_host_major", placement: "hero" }}
                   className="rounded-2xl border border-white/10 px-10 py-4 text-base font-bold transition-all hover:bg-white/5 focus-visible:outline-none"
                 >
                   Host a Major
-                </Link>
+                </TrackedLink>
               </div>
 
               <div className="mt-16 border-white/5 pt-8 border-t">
@@ -186,12 +189,14 @@ export function LandingPage() {
                   <div className="h-full w-[75%] bg-indigo-500" style={{ boxShadow: "0 0 10px #6366f1" }} />
                 </div>
 
-                <Link
+                <TrackedLink
                   href="/auth?mode=register"
+                  eventName="landing_cta_click"
+                  eventProperties={{ cta: "tournament_join", placement: "tournaments_section" }}
                   className="block w-full rounded-xl border border-indigo-500/30 py-4 text-center text-xs font-black tracking-widest text-indigo-400 uppercase transition-all hover:bg-indigo-500 hover:text-white focus-visible:outline-none"
                 >
                   Join Tournament
-                </Link>
+                </TrackedLink>
               </div>
             </div>
 
@@ -239,12 +244,14 @@ export function LandingPage() {
                   <div className="h-full w-[75%] bg-pink-500" />
                 </div>
 
-                <Link
+                <TrackedLink
                   href="/auth?mode=register"
+                  eventName="landing_cta_click"
+                  eventProperties={{ cta: "tournament_view_details", placement: "tournaments_section" }}
                   className="block w-full rounded-xl border border-pink-500/30 py-4 text-center text-xs font-black tracking-widest text-pink-400 uppercase transition-all hover:bg-pink-500 hover:text-white focus-visible:outline-none"
                 >
                   View Details
-                </Link>
+                </TrackedLink>
               </div>
             </div>
 
@@ -264,12 +271,14 @@ export function LandingPage() {
                 Do not wait for a tournament. Find a team to scrim against right now in the Malaysian
                 lobby.
               </p>
-              <Link
+              <TrackedLink
                 href="/auth?mode=register"
+                eventName="landing_cta_click"
+                eventProperties={{ cta: "start_scrim", placement: "tournaments_section" }}
                 className="rounded-full bg-white px-8 py-3 text-xs font-black tracking-widest text-black uppercase transition-all hover:scale-105 focus-visible:outline-none"
               >
                 Start Scrim
-              </Link>
+              </TrackedLink>
             </div>
           </div>
         </div>
@@ -386,12 +395,14 @@ export function LandingPage() {
                 Join 12,000+ players already carving their names in the Land of Dawn.
               </p>
               <div className="flex flex-col gap-6 sm:flex-row">
-                <Link
+                <TrackedLink
                   href="/auth?mode=register"
+                  eventName="landing_cta_click"
+                  eventProperties={{ cta: "claim_your_tag", placement: "support_section" }}
                   className="btn-primary rounded-2xl px-12 py-5 text-center text-sm font-black tracking-widest uppercase transition-all hover:scale-105 focus-visible:outline-none"
                 >
                   Claim Your Tag
-                </Link>
+                </TrackedLink>
                 <div className="flex items-center space-x-4 px-6 text-gray-500">
                   <div className="flex -space-x-3">
                     <div className="h-10 w-10 rounded-full border-2 border-[#0b0e14] bg-indigo-600" />
