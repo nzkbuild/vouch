@@ -13,7 +13,7 @@
     "test:unit": "npm run test:build && node --test --test-concurrency=1 --test-isolation=none \".test-dist/tests/**/*.test.js\""
   },
   "dependencies": {
-    "@supabase/ssr": "^0.6.1",
+    "@supabase/ssr": "^0.9.0",
     "@supabase/supabase-js": "^2.57.2",
     "next": "^16.0.0",
     "react": "^19.2.0",
